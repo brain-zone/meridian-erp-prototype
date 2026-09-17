@@ -1,10 +1,10 @@
 {
   "expo": {
     "name": "Meridian Entineering Works - Prototype",
-    "slug": "mew-erp",
+    "slug": "meridian-erp-prototype",
     "version": "0.1.0",
     "orientation": "default",
-    "scheme": "mew-erp",
+    "scheme": "meridian-erp-prototype",
     "userInterfaceStyle": "light",
     "platforms": ["ios", "android", "web"],
     "plugins": [
@@ -22,7 +22,7 @@
     },
     "experiments": {
       "typedRoutes": true,
-      "baseUrl": "/mew-erp"
+      "baseUrl": "/meridian-erp-prototype"
     }
   }
 }

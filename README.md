@@ -98,7 +98,7 @@ Create the production export with:
 npm run export:web
 ```
 
-The export is configured for repository-relative hosting at `/mew-erp/`. The prototype keeps its demonstration state in memory, so refreshing the page starts a fresh journey.
+The export is configured for repository-relative hosting at `/meridian-erp-prototype/`. The prototype keeps its demonstration state in memory, so refreshing the page starts a fresh journey.
 
 ## Testing
 
