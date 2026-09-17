@@ -1,8 +1,8 @@
-# Meridian Entineering Works - Prototype
+# Meridian Engineering Works - Prototype
 
 ## Overview
 
-Meridian Entineering Works - Prototype is an anonymised interactive portfolio project showing a coherent manufacturing workflow from customer order and material requirement through procurement, production, invoicing and dispatch. It demonstrates how business requirements can be translated into working application behaviour with visible state and traceability.
+Meridian Engineering Works - Prototype is an anonymised interactive portfolio project showing a coherent manufacturing workflow from customer order and material requirement through procurement, production, invoicing and dispatch. It demonstrates how business requirements can be translated into working application behaviour with visible state and traceability.
 
 The prototype is derived from consulting experience, with all organisations, identifiers, transactions and commercial values fictionalised. It focuses on workflow clarity and hands-on technical execution; it is not a commercial ERP product or a complete manufacturing system.
 

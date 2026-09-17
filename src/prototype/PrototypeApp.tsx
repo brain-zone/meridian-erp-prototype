@@ -371,7 +371,7 @@ export function PrototypeApp() {
             <View style={styles.brand}>
               <View style={styles.brandMark}><Text style={styles.brandMarkText}>M</Text></View>
               <View>
-                <Text style={styles.brandName}>Meridian Entineering Works - Prototype</Text>
+                <Text style={styles.brandName}>Meridian Engineering Works - Prototype</Text>
                 <Text style={styles.brandMeta}>{orderFixture.manufacturer}</Text>
               </View>
             </View>
@@ -430,7 +430,7 @@ export function PrototypeApp() {
               <View style={styles.mobileBrandRow}>
                 <View style={styles.mobileBrand}>
                   <View style={styles.mobileBrandMark}><Text style={styles.brandMarkText}>M</Text></View>
-                  <Text style={styles.mobileBrandName}>Meridian Entineering Works - Prototype</Text>
+                  <Text style={styles.mobileBrandName}>Meridian Engineering Works - Prototype</Text>
                 </View>
                 <Button label="Menu" compact variant="secondary" onPress={() => setMobileMenuOpen(true)} />
               </View>
@@ -530,7 +530,7 @@ export function PrototypeApp() {
                 <View style={[styles.portfolioIntroHeader, mobile && styles.portfolioIntroHeaderMobile]}>
                   <View style={styles.portfolioIntroCopy}>
                     <Badge label="Anonymised portfolio prototype" tone="purple" />
-                    <Text style={[styles.portfolioIntroTitle, mobile && styles.portfolioIntroTitleMobile]}>Meridian Entineering Works - Prototype</Text>
+                    <Text style={[styles.portfolioIntroTitle, mobile && styles.portfolioIntroTitleMobile]}>Meridian Engineering Works - Prototype</Text>
                     <Text style={styles.portfolioIntroText}>An anonymised interactive prototype demonstrating how a fragmented manufacturing workflow can be translated into a coherent operational flow from customer order and raw-material procurement through production, invoicing and dispatch.</Text>
                     <Text style={styles.portfolioIntroSupport}>It focuses on workflow clarity, traceability and implementation behaviour rather than attempting to model a full ERP system.</Text>
                   </View>
@@ -581,7 +581,7 @@ export function PrototypeApp() {
             <View style={styles.mobileMenuHeader}>
               <View>
                 <Text style={styles.mobileMenuEyebrow}>NAVIGATION</Text>
-                <Text style={styles.mobileMenuTitle}>Meridian Entineering Works - Prototype</Text>
+                <Text style={styles.mobileMenuTitle}>Meridian Engineering Works - Prototype</Text>
               </View>
               <Button label="Close" compact variant="quiet" onPress={() => setMobileMenuOpen(false)} />
             </View>

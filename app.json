@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Meridian Entineering Works - Prototype",
+    "name": "Meridian Engineering Works - Prototype",
     "slug": "meridian-erp-prototype",
     "version": "0.1.0",
     "orientation": "default",
@@ -18,7 +18,7 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "name": "Meridian Entineering Works - Prototype"
+      "name": "Meridian Engineering Works - Prototype"
     },
     "experiments": {
       "typedRoutes": true,
