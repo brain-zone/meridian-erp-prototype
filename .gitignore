@@ -25,3 +25,13 @@ credentials*.json
 service-account*.json
 .vscode/
 .continue/
+
+# Local dashboard references and source archives
+/AR - AP Dashboard.png
+/Cost per Barrel Dashboard.png
+/Operations Dashboard.png
+/ap-ar-dashboard.png
+/barrels-costing-dashboard.png
+/operations-dashboard.png
+/sec-erp-dasboards.zip
+/sec-erp-dashboards-complete-v3.zip

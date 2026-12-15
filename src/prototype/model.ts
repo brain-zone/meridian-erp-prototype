@@ -100,6 +100,7 @@ export interface PrototypeState {
   invoice: {
     status: InvoiceStatus;
     reference?: string;
+    issuedOn?: string;
     quantity: number;
     unitRate: number;
     gstRate: number;
@@ -142,7 +143,7 @@ export const orderFixture = {
   customerShort: 'Northstar',
   product: '200L Tight Head Barrel',
   quantity: 8_000,
-  deliveryDate: '15 Feb 2030',
+  deliveryDate: '15 Dec 2026',
   shipTo: 'Northstar Receiving Yard · 14 Foundry Lane, Example Industrial District (fictional)',
   specification: 'SPEC-DEMO-0001',
   bomReference: 'BOM-DEMO-0001',
@@ -159,7 +160,7 @@ export const initialPurchaseOrders: PurchaseOrderFixture[] = [
   {
     id: 'PO-DEMO-0001',
     vendor: 'Apex Steel Industries',
-    poDate: '04 Feb 2030',
+    poDate: '28 Sep 2026',
     materialCode: 'MAT-DEMO-0001',
     materialName: 'CR Coil',
     specificationRef: 'SPEC-DEMO-0002 · CRCA 0.75 × 1000 · IS 513 D',
@@ -171,7 +172,7 @@ export const initialPurchaseOrders: PurchaseOrderFixture[] = [
   {
     id: 'PO-DEMO-0002',
     vendor: 'Summit Metals',
-    poDate: '02 Feb 2030',
+    poDate: '26 Sep 2026',
     materialCode: 'MAT-DEMO-0002',
     materialName: 'CR Coil',
     specificationRef: 'SPEC-DEMO-0003 · CRCA 0.85 × 1050 · IS 513 D',
@@ -183,7 +184,7 @@ export const initialPurchaseOrders: PurchaseOrderFixture[] = [
   {
     id: 'PO-DEMO-0003',
     vendor: 'Orion Flat Products',
-    poDate: '01 Feb 2030',
+    poDate: '24 Sep 2026',
     materialCode: 'MAT-DEMO-0001',
     materialName: 'CR Coil',
     specificationRef: 'SPEC-DEMO-0002 · CRCA 0.75 × 1000 · IS 513 D',
@@ -202,7 +203,7 @@ export const initialGrns: GrnRecord[] = [
     deliveryChallan: 'DC-DEMO-0001',
     supplierInvoice: 'SINV-DEMO-0001',
     vehicleNumber: 'VEH-DEMO-0001',
-    receiptDate: '05 Feb 2030',
+    receiptDate: '29 Sep 2026',
     receiptQuantity: 8,
     coilIds: ['COIL-DEMO-0001'],
     status: 'POSTED',

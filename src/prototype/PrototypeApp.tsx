@@ -25,6 +25,14 @@ import {
 } from './rawMaterialScreens';
 import { materializeCoils, nextGrnId, validateGrnDraft } from './grnLogic';
 import {
+  ArApDashboard,
+  BarrelCostingDashboard,
+  OperationsCalendarDashboard,
+  initialOpsOrders,
+  type DashboardScreen,
+} from './dashboards';
+import { demoInvoiceDate, type CostFamily } from './dashboardLogic';
+import {
   initialState,
   materialShortfall,
   orderFixture,
@@ -45,7 +53,6 @@ const futureModules = [
   'Purchase Indents',
   'Contracts & Call-ups',
   'Yield & Reconciliation',
-  'Management Dashboard',
 ];
 
 type RawMaterialScreen = 'grn' | 'coil-inventory' | 'decoiling';
@@ -61,6 +68,12 @@ const rawMaterialTabs: Array<{ id: RawMaterialScreen | 'crca-sheet-inventory'; l
   { id: 'crca-sheet-inventory', label: 'CRCA Sheet Inventory' },
 ];
 
+const dashboardScreens: Array<{ id: DashboardScreen; label: string; number: string }> = [
+  { id: 'operations-calendar', label: 'Operations Calendar', number: 'D1' },
+  { id: 'ar-ap', label: 'AR / AP', number: 'D2' },
+  { id: 'barrel-costing', label: 'Cost per Barrel', number: 'D3' },
+];
+
 const screenMeta: Record<WorkflowStep, { title: string; number: string }> = {
   sales: { title: 'Sales Order', number: '01' },
   replenishment: { title: 'Material Replenishment', number: '02' },
@@ -68,6 +81,14 @@ const screenMeta: Record<WorkflowStep, { title: string; number: string }> = {
   invoice: { title: 'Invoice', number: '04' },
   dispatch: { title: 'Dispatch', number: '05' },
 };
+
+function freshDashboardState() {
+  return {
+    orders: initialOpsOrders,
+    payments: {} as Record<string, number>,
+    materialAdjustments: { 'Open Top': 0, 'Closed Mouth': 0 },
+  };
+}
 
 function freshState(): PrototypeState {
   return {
@@ -107,17 +128,21 @@ export function PrototypeApp() {
   const tablet = !desktop && !mobile;
   const compact = !desktop;
   const [state, setState] = useState<PrototypeState>(() => freshState());
+  const [dashboard, setDashboard] = useState(freshDashboardState);
   const [futureModule, setFutureModule] = useState<string | null>(null);
   const [rawMaterialScreen, setRawMaterialScreen] = useState<RawMaterialScreen | null>(null);
+  const [dashboardScreen, setDashboardScreen] = useState<DashboardScreen | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [prototypeScopeOpen, setPrototypeScopeOpen] = useState(false);
   const activeRawMaterial = rawMaterialScreens.find((item) => item.id === rawMaterialScreen);
+  const activeDashboard = dashboardScreens.find((item) => item.id === dashboardScreen);
   const workflowIndex = workflowSteps.findIndex((step) => step.id === state.currentStep);
   const rawMaterialIndex = rawMaterialScreen ? rawMaterialScreens.findIndex((item) => item.id === rawMaterialScreen) : -1;
 
   const navigate = (step: WorkflowStep) => {
     setMobileMenuOpen(false);
     setRawMaterialScreen(null);
+    setDashboardScreen(null);
     setState((current) => {
       let completed = current.completedSteps;
       if (current.currentStep === 'sales' && step === 'replenishment') completed = addCompleted(completed, 'sales');
@@ -130,7 +155,14 @@ export function PrototypeApp() {
 
   const navigateRawMaterial = (screen: RawMaterialScreen) => {
     setMobileMenuOpen(false);
+    setDashboardScreen(null);
     setRawMaterialScreen(screen);
+  };
+
+  const navigateDashboard = (screen: DashboardScreen) => {
+    setMobileMenuOpen(false);
+    setRawMaterialScreen(null);
+    setDashboardScreen(screen);
   };
 
   const navigateRawTab = (id: RawMaterialScreen | 'crca-sheet-inventory') => {
@@ -297,7 +329,7 @@ export function PrototypeApp() {
       if (current.invoice.quantity <= 0 || current.invoice.quantity > current.finishedGoodsAvailable) return current;
       return {
         ...current,
-        invoice: { ...current.invoice, status: 'ready', reference: 'INV-DEMO-0001' },
+        invoice: { ...current.invoice, status: 'ready', reference: 'INV-DEMO-0001', issuedOn: demoInvoiceDate },
         dispatch: {
           ...current.dispatch,
           status: 'preparing',
@@ -330,14 +362,41 @@ export function PrototypeApp() {
 
   const reset = () => {
     setState(freshState());
+    setDashboard(freshDashboardState());
     setRawMaterialScreen(null);
+    setDashboardScreen(null);
     setFutureModule(null);
     setMobileMenuOpen(false);
   };
 
-  const showPortfolioIntroduction = !rawMaterialScreen && state.currentStep === 'sales';
+  const showPortfolioIntroduction = !rawMaterialScreen && !dashboardScreen && state.currentStep === 'sales';
 
   const screen = (() => {
+    if (dashboardScreen === 'operations-calendar') {
+      return <OperationsCalendarDashboard state={state} orders={dashboard.orders} openProduction={() => navigate('production')}
+        scheduleOrder={(id, date, shift) => setDashboard((current) => ({
+          ...current,
+          orders: current.orders.map((order) => order.id === id && !order.date ? { ...order, date, shift } : order),
+        }))} />;
+    }
+    if (dashboardScreen === 'ar-ap') {
+      return <ArApDashboard state={state} payments={dashboard.payments} openInvoice={() => navigate('invoice')}
+        openDispatch={() => navigate('dispatch')} openReceipts={() => navigateRawMaterial('grn')}
+        allocate={(id, amount, limit) => setDashboard((current) => ({
+          ...current,
+          payments: { ...current.payments, [id]: Math.min((current.payments[id] ?? 0) + amount, limit) },
+        }))} />;
+    }
+    if (dashboardScreen === 'barrel-costing') {
+      return <BarrelCostingDashboard materialAdjustments={dashboard.materialAdjustments}
+        adjustMaterial={(family: CostFamily, amount) => setDashboard((current) => ({
+          ...current,
+          materialAdjustments: {
+            ...current.materialAdjustments,
+            [family]: amount === null ? 0 : current.materialAdjustments[family] + amount,
+          },
+        }))} />;
+    }
     if (rawMaterialScreen === 'grn') {
       return <InwardGrnScreen purchaseOrders={state.purchaseOrders} grns={state.grns} coils={state.coils} compact={compact} mobile={mobile} postGrn={postGrn} openCoilInventory={() => navigateRawMaterial('coil-inventory')} />;
     }
@@ -367,7 +426,7 @@ export function PrototypeApp() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.app}>
         {desktop ? (
-          <View style={styles.sidebar}>
+          <ScrollView style={styles.sidebar} contentContainerStyle={styles.sidebarContent}>
             <View style={styles.brand}>
               <View style={styles.brandMark}><Text style={styles.brandMarkText}>M</Text></View>
               <View>
@@ -379,7 +438,7 @@ export function PrototypeApp() {
             <Text style={styles.navSectionLabel}>Order journey</Text>
             <View style={styles.navList}>
               {workflowSteps.map((step) => {
-                  const active = !rawMaterialScreen && step.id === state.currentStep;
+                  const active = !rawMaterialScreen && !dashboardScreen && step.id === state.currentStep;
                 const completed = state.completedSteps.includes(step.id);
                 return (
                   <Pressable key={step.id} onPress={() => navigate(step.id)} style={[styles.navItem, active && styles.navItemActive]}>
@@ -407,21 +466,36 @@ export function PrototypeApp() {
               })}
             </View>
 
+            <Text style={styles.navSectionLabel}>Dashboards</Text>
+            <View style={styles.navList}>
+              {dashboardScreens.map((item) => {
+                const active = dashboardScreen === item.id;
+                return (
+                  <Pressable key={item.id} onPress={() => navigateDashboard(item.id)} style={[styles.navItem, active && styles.navItemActive]}>
+                    <View style={[styles.navIndex, active && styles.navIndexActive]}>
+                      <Text style={[styles.navIndexText, active && styles.navIndexTextActive]}>{item.number}</Text>
+                    </View>
+                    <Text style={[styles.navItemText, active && styles.navItemTextActive]}>{item.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
             <Text style={styles.navSectionLabel}>Explore later</Text>
-            <ScrollView style={styles.futureList} showsVerticalScrollIndicator={false}>
+            <View>
               {futureModules.map((module) => (
                 <Pressable key={module} onPress={() => setFutureModule(module)} style={styles.futureItem}>
                   <Text style={styles.futureItemText}>{module}</Text>
                   <Text style={styles.futureArrow}>›</Text>
                 </Pressable>
               ))}
-            </ScrollView>
+            </View>
 
             <View style={styles.sidebarFoot}>
               <Text style={styles.sidebarFootTitle}>PROTOTYPE</Text>
               <Text style={styles.sidebarFootText}>Workflow & UX validation only</Text>
             </View>
-          </View>
+          </ScrollView>
         ) : null}
 
         <View style={styles.main}>
@@ -435,16 +509,16 @@ export function PrototypeApp() {
                 <Button label="Menu" compact variant="secondary" onPress={() => setMobileMenuOpen(true)} />
               </View>
               <View style={styles.mobileJourney}>
-                <Text numberOfLines={1} ellipsizeMode="tail" style={styles.mobileJourneyValue}>{activeRawMaterial ? activeRawMaterial.label : `${orderFixture.customerShort} · ${orderFixture.id}`}</Text>
-                <Text style={styles.mobileJourneyLabel}>{activeRawMaterial ? 'Raw material flow' : 'Active journey'}</Text>
+                <Text numberOfLines={1} ellipsizeMode="tail" style={styles.mobileJourneyValue}>{activeDashboard ? activeDashboard.label : activeRawMaterial ? activeRawMaterial.label : `${orderFixture.customerShort} · ${orderFixture.id}`}</Text>
+                <Text style={styles.mobileJourneyLabel}>{activeDashboard ? 'Dashboard' : activeRawMaterial ? 'Raw material flow' : 'Active journey'}</Text>
               </View>
               <Badge label="Prototype · Not production certified" tone="purple" />
             </View>
           ) : (
             <View style={styles.topbar}>
               <View style={styles.topbarOrder}>
-                <Text style={styles.topbarLabel}>{activeRawMaterial ? 'RAW MATERIAL FLOW' : 'ACTIVE JOURNEY'}</Text>
-                <Text numberOfLines={1} ellipsizeMode="tail" style={styles.topbarValue}>{activeRawMaterial ? activeRawMaterial.label : `${orderFixture.customerShort} · ${orderFixture.id}`}</Text>
+                <Text style={styles.topbarLabel}>{activeDashboard ? 'DASHBOARD' : activeRawMaterial ? 'RAW MATERIAL FLOW' : 'ACTIVE JOURNEY'}</Text>
+                <Text numberOfLines={1} ellipsizeMode="tail" style={styles.topbarValue}>{activeDashboard ? activeDashboard.label : activeRawMaterial ? activeRawMaterial.label : `${orderFixture.customerShort} · ${orderFixture.id}`}</Text>
               </View>
               <View style={styles.topbarActions}>
                 <Badge label="Prototype · Not production certified" tone="purple" />
@@ -453,7 +527,7 @@ export function PrototypeApp() {
             </View>
           )}
 
-          {mobile ? (
+          {!dashboardScreen && mobile ? (
             <View style={styles.mobileProgress}>
               <View style={styles.mobileProgressCopy}>
                 <Text style={styles.mobileProgressCount}>
@@ -486,11 +560,11 @@ export function PrototypeApp() {
                 />
               </View>
             </View>
-          ) : (
+          ) : !dashboardScreen ? (
             <View style={styles.stepperWrap}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.stepper, tablet && styles.stepperTablet]}>
                 {workflowSteps.map((step, index) => {
-                  const active = !rawMaterialScreen && step.id === state.currentStep;
+                  const active = !rawMaterialScreen && !dashboardScreen && step.id === state.currentStep;
                   const completed = state.completedSteps.includes(step.id);
                   return (
                     <View key={step.id} style={styles.stepperSegment}>
@@ -509,9 +583,22 @@ export function PrototypeApp() {
                 })}
               </ScrollView>
             </View>
-          )}
+          ) : null}
 
-          {!desktop ? (
+          {!desktop && dashboardScreen ? (
+            <View style={styles.rawTabsWrap}>
+              <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.rawTabs}>
+                <Text style={styles.rawTabsLabel}>DASHBOARDS</Text>
+                {dashboardScreens.map((item) => (
+                  <Pressable key={item.id} onPress={() => navigateDashboard(item.id)} style={[styles.rawTab, dashboardScreen === item.id && styles.rawTabActive]}>
+                    <Text numberOfLines={1} style={[styles.rawTabText, dashboardScreen === item.id && styles.rawTabTextActive]}>{item.label}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
+
+          {!desktop && !dashboardScreen ? (
             <View style={styles.rawTabsWrap}>
               <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.rawTabs}>
                 <Text style={styles.rawTabsLabel}>RAW MATERIAL</Text>
@@ -588,7 +675,7 @@ export function PrototypeApp() {
             <ScrollView showsVerticalScrollIndicator={false}>
               <Text style={styles.mobileMenuSection}>Order journey</Text>
               {workflowSteps.map((step) => (
-                <Pressable key={step.id} onPress={() => navigate(step.id)} style={[styles.mobileMenuItem, !rawMaterialScreen && state.currentStep === step.id && styles.mobileMenuItemActive]}>
+                <Pressable key={step.id} onPress={() => navigate(step.id)} style={[styles.mobileMenuItem, !rawMaterialScreen && !dashboardScreen && state.currentStep === step.id && styles.mobileMenuItemActive]}>
                   <Text style={styles.mobileMenuIndex}>{screenMeta[step.id].number}</Text>
                   <Text style={styles.mobileMenuItemText}>{screenMeta[step.id].title}</Text>
                 </Pressable>
@@ -597,6 +684,13 @@ export function PrototypeApp() {
               {rawMaterialTabs.map((item, index) => (
                 <Pressable key={item.id} onPress={() => navigateRawTab(item.id)} style={[styles.mobileMenuItem, rawMaterialScreen === item.id && styles.mobileMenuItemActive]}>
                   <Text style={styles.mobileMenuIndex}>R{index + 1}</Text>
+                  <Text style={styles.mobileMenuItemText}>{item.label}</Text>
+                </Pressable>
+              ))}
+              <Text style={styles.mobileMenuSection}>Dashboards</Text>
+              {dashboardScreens.map((item) => (
+                <Pressable key={item.id} onPress={() => navigateDashboard(item.id)} style={[styles.mobileMenuItem, dashboardScreen === item.id && styles.mobileMenuItemActive]}>
+                  <Text style={styles.mobileMenuIndex}>{item.number}</Text>
                   <Text style={styles.mobileMenuItemText}>{item.label}</Text>
                 </Pressable>
               ))}
@@ -628,8 +722,9 @@ export function PrototypeApp() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.canvas },
-  app: { width: '100%', maxWidth: '100%', minWidth: 0, flex: 1, flexDirection: 'row', minHeight: 600 },
-  sidebar: { width: 258, backgroundColor: colors.navyDark, paddingHorizontal: 18, paddingTop: 22, paddingBottom: 18 },
+  app: { width: '100%', maxWidth: '100%', minWidth: 0, flex: 1, flexDirection: 'row', minHeight: 0 },
+  sidebar: { width: 258, flexGrow: 0, flexShrink: 0, backgroundColor: colors.navyDark },
+  sidebarContent: { flexGrow: 1, paddingHorizontal: 18, paddingTop: 22, paddingBottom: 18 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 30 },
   brandMark: { width: 38, height: 38, borderRadius: 10, backgroundColor: '#2B729E', alignItems: 'center', justifyContent: 'center' },
   brandMarkText: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
@@ -646,7 +741,6 @@ const styles = StyleSheet.create({
   navIndexTextActive: { color: '#FFFFFF' },
   navItemText: { color: '#C1CFD8', fontSize: 12, lineHeight: 17, fontWeight: '600' },
   navItemTextActive: { color: '#FFFFFF', fontWeight: '800' },
-  futureList: { flex: 1, maxHeight: 280 },
   futureItem: { minHeight: 35, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 10 },
   futureItemText: { color: '#91A9BA', fontSize: 11, lineHeight: 16 },
   futureArrow: { color: '#628095', fontSize: 17 },
