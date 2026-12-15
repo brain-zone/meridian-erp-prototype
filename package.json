@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node --test --experimental-strip-types src/prototype/workflowLogic.test.mjs",
+    "test": "node --test --experimental-strip-types src/prototype/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "export:web": "expo export --platform web"
   },

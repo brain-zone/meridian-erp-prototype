@@ -57,7 +57,7 @@ export function confirmDispatchState(state: PrototypeState): PrototypeState {
       status: complete ? 'dispatched' : 'preparing',
       quantity: complete ? 0 : Math.min(remaining, nextFinishedGoods),
       dispatchedQuantity: nextDispatchedQuantity,
-      dispatchedAt: complete ? '08 Feb 2030 · 15:30' : undefined,
+      dispatchedAt: complete ? '02 Oct 2026 · 15:30' : undefined,
     },
     finishedGoodsAvailable: nextFinishedGoods,
     sheetInventory: {

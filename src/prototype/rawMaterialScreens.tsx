@@ -68,7 +68,7 @@ function emptyDraft(po: PurchaseOrderFixture, coils: CoilInventoryLot[]): GrnDra
     deliveryChallan: 'DC-DEMO-0002',
     supplierInvoice: 'SINV-DEMO-0002',
     vehicleNumber: 'VEH-DEMO-0002',
-    receiptDate: '08 Feb 2030',
+    receiptDate: '30 Sep 2026',
     receiptQuantity: '8.000',
     coils: [createCoilDraft('coil-row-1', nextCoilNumber(coils), po)],
   };
